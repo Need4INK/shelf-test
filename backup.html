@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if(top!==self){try{if(/frame\.html$/.test(parent.location.pathname))document.documentElement.style.cssText+=';--sat:47px;--sab:34px'}catch(e){}}else if(Math.min(screen.width,screen.height)>=600)location.replace('frame.html#'+encodeURIComponent((location.pathname.split('/').pop()||'index.html')+location.search+location.hash))</script>   <!-- iPad/laptop: shown inside an iPhone-sized screen, see frame.html -->
+<style>html{background:#0e0416;color-scheme:dark;scrollbar-width:none}::-webkit-scrollbar{display:none}</style>
+<meta name="color-scheme" content="dark">
+<meta name="app-version" content="backup-49">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e0416">
+<title>Backup</title>
+<style>
+html,body{margin:0;min-height:100%;background:#0e0416;color:#f1dcc0;font:17px "EB Garamond",Georgia,serif}
+body{min-height:100vh;box-sizing:border-box;background:radial-gradient(ellipse at 50% 0%,#3a1838 0%,#1a0a1e 55%,#0e0416 100%) fixed;
+ padding:calc(var(--sat,env(safe-area-inset-top,0px)) + 14px) 22px calc(var(--sab,env(safe-area-inset-bottom,0px)) + 140px)}
+.back{color:#e8c890;text-decoration:none;font-size:17px;opacity:.85}
+h1{font:italic 40px/1.1 "IM Fell English",Georgia,serif;color:#f1cf7c;text-shadow:0 0 14px rgba(255,180,80,.3),0 2px 2px #000;margin:2px 0 0;text-align:center}
+.sub{text-align:center;opacity:.75;font-size:17px;margin:0 0 4px}
+/* thin gold rule with a small star, under the book count (same as Library) */
+.rule{display:flex;align-items:center;justify-content:center;gap:8px;width:62%;margin:2px auto 24px;opacity:.75}
+.rule::before,.rule::after{content:"";flex:1;height:1px}
+.rule::before{background:linear-gradient(90deg,transparent,#d9a95c)}
+.rule::after{background:linear-gradient(90deg,#d9a95c,transparent)}
+.rule svg{width:11px;height:11px;filter:drop-shadow(0 0 3px rgba(255,190,90,.6))}
+/* same painted card as the Book page: purple panel + gold rim with leaf sprigs */
+.card{position:relative;margin:0 0 18px;padding:26px 28px;border-radius:24px;color:#f3e3c3;
+ background:linear-gradient(rgba(40,8,46,.25),rgba(20,4,26,.45)),url(img/panel.jpg) center/cover;
+ box-shadow:0 10px 22px rgba(0,0,0,.5),inset 0 0 30px rgba(0,0,0,.4)}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;border-style:solid;border-color:transparent;border-width:42px;border-image:url(img/card_frame.webp) 190 stretch}
+.card>*{position:relative;z-index:1}
+.card h2{margin:0 0 6px;font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:22px;color:#f1cf7c}
+.card p{margin:0 0 14px;font-size:16px;opacity:.85}
+.card .last{margin:10px 0 0;text-align:center;font-style:italic;font-size:15px;color:#e0c79e;opacity:.9}
+.btn{display:block;width:100%;box-sizing:border-box;text-align:center;padding:13px;border-radius:999px;font:600 18px "EB Garamond",Georgia,serif;cursor:pointer;
+ color:#2a1410;background:linear-gradient(180deg,#f3d29a,#d9a066);border:0;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.btn:active{filter:brightness(1.1);transform:scale(.98)}
+.status{min-height:24px;text-align:center;font-size:16px;color:#f1cf7c;margin-top:8px}
+.status.err{color:#ff9a8a}
+.hidden{display:none}
+/* safety check list + automatic copies (same card, colours and buttons as above) */
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(232,190,140,.22);font-size:17px}
+.checks li:first-child{border-top:0}
+.checks .ic{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 15px Georgia,serif}
+.checks .ok .ic{background:linear-gradient(180deg,#f3d29a,#d9a066);color:#2a1410}
+.checks .no .ic{background:#ff9a8a;color:#2a0a08}
+.checks .tx{flex:1}
+.checks small{display:block;opacity:.75;font-size:14px}
+.btn.alt{margin-top:10px;background:transparent;color:#f1cf7c;border:1.5px solid rgba(232,190,140,.6);box-shadow:none}
+.mini{flex:none;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:linear-gradient(180deg,#f3d29a,#d9a066);color:#2a1410;font:600 16px "EB Garamond",Georgia,serif;cursor:pointer}
+.mini:disabled,.btn:disabled{opacity:.55}
+.snaps{list-style:none;margin:0 0 4px;padding:0}
+.snaps li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(232,190,140,.22);font-size:16px}
+.snaps li small{display:block;opacity:.75;font-size:14px}
+.card ul.pv{margin:0 0 14px;padding-left:20px;font-size:16px}
+.card .note{font-size:15px;font-style:italic;opacity:.8}
+.credit{margin:22px 0 6px;text-align:center;font-size:13px;opacity:.55}.credit a{color:inherit}
+.card .one{margin:0 0 14px;text-align:center;font-size:19px;color:#f1cf7c}
+.card .one.bad{color:#ff9a8a}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:var(--sab,env(safe-area-inset-bottom,0px));
+ background:linear-gradient(transparent,#0d0310 calc(100% - var(--sab,env(safe-area-inset-bottom,0px))))}
+#tabbar .in{position:relative;width:calc(824px * var(--S,.4577));margin:0 auto}
+#tabbar img{display:block;width:100%;height:auto;pointer-events:none}
+#tabbar .tb{position:absolute;top:8%;width:22%;height:calc(92% + var(--sab,env(safe-area-inset-bottom,0px)));-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+#tabbar .barbook{position:absolute;left:19.21%;width:61.57%;height:auto;bottom:23.98%;pointer-events:none}
+#tabbar .bookmagic{position:absolute;left:-1.6%;width:103.2%;bottom:23.98%;pointer-events:none}
+#tabbar .bookhit{position:absolute;left:34.6%;width:30.8%;bottom:calc(0px - var(--sab,env(safe-area-inset-bottom,0px)));height:calc(98% + var(--sab,env(safe-area-inset-bottom,0px)));-webkit-tap-highlight-color:transparent;cursor:pointer}
+#tabbar .tb:active{background:radial-gradient(closest-side,rgba(255,170,90,.38),transparent)}
+</style>
+<style>/* Same as the Library: the page itself never moves or bounces; the header stays put and the rest scrolls
+   under it, fading out beneath it. (On the iPhone a bouncing page swallowed taps on the bottom bar.) */
+html{height:100%;overflow:hidden;overscroll-behavior:none;background:radial-gradient(ellipse at 50% 0%,#3a1838 0%,#1a0a1e 55%,#0e0416 100%)}
+body{height:100vh;min-height:0;box-sizing:border-box;overflow:hidden;padding-bottom:0;background:none}
+#scroll{position:fixed;left:0;right:0;top:var(--top,150px);bottom:0;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;
+ padding-bottom:calc(171px / 851 * 824 * var(--S,.4577) + var(--sab,env(safe-area-inset-bottom,0px)) + 24px);
+ -webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 14px,#000 38px);mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 14px,#000 38px)}
+/* always a little scrollable, so a swipe never falls through to the page */
+#scroll::before{content:"";float:left;width:1px;margin-right:-1px;height:calc(100% + 1px)}
+body{padding:0}
+#hdr{padding:calc(var(--sat,env(safe-area-inset-top,0px)) + 14px) 22px 0}
+#hdr .rule{margin-bottom:0}
+#scroll main{max-width:640px;margin:0 auto;padding:24px 22px 0}
+</style>
+<script>(function(){
+  const p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:0;height:var(--sat,env(safe-area-inset-top,0px));visibility:hidden;pointer-events:none';
+  document.documentElement.appendChild(p);
+  const fit=()=>document.documentElement.style.setProperty('--S',Math.max(innerWidth/852,(innerHeight-(p.offsetHeight||0))/1810));
+  fit();addEventListener('resize',fit);
+  // tapping Home when we came from Home: go back, so the phone shows the Home it kept in memory (no rebuild)
+  // bar buttons have no web link (a long press would open the iPhone link menu); go there on tap
+  addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#tabbar [data-go]');if(a&&!e.defaultPrevented){e.preventDefault();location.href=a.dataset.go}});
+  // iPhone only shows the pressed glow when the page listens for touches
+  document.addEventListener('touchstart',()=>{},{passive:true});
+  // the bar keeps its own touches: it never scrolls what is under it (the shelves on Library/Wishlist could take the
+  // touch, so taps were lost), and lifting the finger on the same button counts as a tap
+  document.addEventListener('DOMContentLoaded',()=>{const t=document.getElementById('tabbar');if(!t)return;
+    t.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+    t.addEventListener('touchend',e=>{const a=e.target.closest&&e.target.closest('.tb'),p=e.changedTouches[0];if(!a||!p)return;
+      const h=document.elementFromPoint(p.clientX,p.clientY);if(h&&h.closest&&h.closest('.tb')===a&&e.cancelable){e.preventDefault();a.click()}});});
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#tabbar a[aria-label="Home"]');if(!a)return;
+    let r=null;try{r=new URL(document.referrer)}catch(err){}
+    if(r&&r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&history.length>1){e.preventDefault();
+      // if the phone ignores going back (it can, e.g. after the app was in the background), open Home directly
+      const t=setTimeout(()=>{location.href=a.dataset.go||'index.html'},600);addEventListener('pagehide',()=>clearTimeout(t),{once:true});history.back()}});
+  // Back button: go back in the app; if there is nothing to go back to (or the phone ignores it), open Home
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#tabbar [data-back]');if(!a)return;e.preventDefault();
+    let r=null;try{r=new URL(document.referrer)}catch(err){}
+    if(!(r&&r.origin===location.origin&&history.length>1)){location.href='index.html';return}
+    const t=setTimeout(()=>{location.href='index.html'},600);addEventListener('pagehide',()=>clearTimeout(t),{once:true});history.back()});
+})();</script>
+<style>/* All app lettering, kept in the app (no Google Fonts) so text never swaps fonts when a page opens. OFL. */
+@font-face{font-family:"EB Garamond";font-weight:400;src:url(fonts/EBGaramond-400.woff2) format("woff2");font-display:block}
+@font-face{font-family:"EB Garamond";font-weight:500;src:url(fonts/EBGaramond-500.woff2) format("woff2");font-display:block}
+@font-face{font-family:"EB Garamond";font-weight:600;src:url(fonts/EBGaramond-600.woff2) format("woff2");font-display:block}
+@font-face{font-family:"EB Garamond";font-weight:700;src:url(fonts/EBGaramond-700.woff2) format("woff2");font-display:block}
+@font-face{font-family:"EB Garamond";font-weight:400;font-style:italic;src:url(fonts/EBGaramond-400i.woff2) format("woff2");font-display:block}
+@font-face{font-family:"IM Fell English";src:url(fonts/IMFellEnglish.woff2) format("woff2");font-display:block}
+@font-face{font-family:"IM Fell English";font-style:italic;src:url(fonts/IMFellEnglishItalic.woff2) format("woff2");font-display:block}
+@font-face{font-family:"IM Fell English SC";src:url(fonts/IMFellEnglishSC.woff2) format("woff2");font-display:block}
+</style>
+</head>
+<body>
+<header id="hdr">
+<h1>Backup</h1>
+<p class="sub" id="count">Keep your collection safe</p>
+<div class="rule" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M5 0L6.2 3.8 10 5 6.2 6.2 5 10 3.8 6.2 0 5 3.8 3.8z" fill="#f1cf7c"/></svg></div>
+</header>
+<div id="scroll"><main>
+<div class="card">
+  <h2>Save a backup</h2>
+  <p class="one" id="lastLine">…</p>
+  <p>Saves all your books and covers in one file. Choose “Save to Files”, then iCloud Drive. Shelf keeps 3 backups there: when asked, tap Replace.</p>
+  <button class="btn" id="exportBtn">Backup now</button>
+</div>
+<div class="card">
+  <h2>Restore a backup</h2>
+  <p>Checks the file and shows what is in it before anything changes.</p>
+  <label class="btn" for="importFile">Restore backup</label>
+  <input type="file" id="importFile" accept=".zip,application/zip,application/x-zip-compressed" class="hidden">
+  <p class="last" id="lastRestore"></p>
+</div>
+<div class="card hidden" id="preview">
+  <h2 id="pvTitle">Restore this backup?</h2>
+  <ul class="pv" id="pvList"></ul>
+  <button class="btn" id="pvMerge">Add to my collection</button>
+  <button class="btn alt" id="pvReplace">Replace my collection</button>
+  <button class="btn alt" id="pvCancel">Cancel</button>
+  <p class="last" id="pvNote"></p>
+</div>
+<div class="card">
+  <h2>Safety check</h2>
+  <ul class="checks" id="checks"></ul>
+  <ul class="snaps hidden" id="snapList"></ul>
+</div>
+<div class="status" id="status" role="status"></div>
+<p class="credit">Weather on Home: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
+</main></div>
+<script>/* the scrolling part starts right under the header */{const h=document.getElementById('hdr'),s=document.getElementById('scroll');const f=()=>s.style.setProperty('--top',Math.round(h.getBoundingClientRect().bottom)+'px');f();addEventListener('resize',f);if(window.ResizeObserver)new ResizeObserver(f).observe(h);if(document.fonts)document.fonts.ready.then(f);addEventListener('pageshow',f)}</script>
+<nav id="tabbar" aria-label="Sections">
+  <div class="in">
+    <img src="img/tabbar_back.webp" width="851" height="171" alt="">
+    <img class="barbook" src="img/bar_book.webp" alt="">
+    <a class="tb" style="left:0" data-go="./" role="link" aria-label="Home"></a>
+    <a class="tb" style="left:78%" data-back role="link" aria-label="Back"></a>
+  </div>
+</nav>
+<script src="bookmagic.js"></script>
+<script src="store.js"></script>
+<script src="zip.js"></script>
+<script src="safety.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const status = (m, err) => { const s = $('status'); s.textContent = m || ''; s.className = 'status' + (err ? ' err' : ''); };
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const DAY = 864e5, bk = k => `${k} book${k === 1 ? '' : 's'}`, cv = k => `${k} cover${k === 1 ? '' : 's'}`;
+const when = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', ' ·');
+const ago = t => { const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
+let books = [];
+const load = () => Store.all().then(a => { books = a; $('count').textContent = a.length ? `${a.length} book${a.length > 1 ? 's' : ''} in your collection` : 'Keep your collection safe'; });
+
+/* the last backup = the last file that went through the Share sheet (or a good file she checked) */
+const confirmed = () => +ls('backup.confirmed') || 0;
+function showLast() {
+  const conf = confirmed(), r = +ls('backup.restored') || 0, old = !conf || Date.now() - conf > 14 * DAY;
+  $('lastLine').textContent = !conf ? 'No backup yet' : old ? `Last backup: ${ago(conf)} — time for a new one` : `Last backup: ${ago(conf)} ✓`;
+  $('lastLine').className = 'one' + (old && books.length ? ' bad' : '');
+  $('lastRestore').textContent = r ? `Last restore: ${when(r)}` : '';
+  }
+/* the safety check: each line ✓ or ✗ in plain words; everything in it runs by itself */
+async function showStatus() {
+  const rows = [], conf = confirmed();
+  rows.push([conf && Date.now() - conf <= 14 * DAY, 'Backup file', conf ? `Saved ${ago(conf)}` : 'None yet — tap Backup now']);
+  try {
+    const h = await Store.health(), errs = Store.writeErrors().filter(e => Date.now() - e.at < 7 * DAY);
+    rows.push([!h.missing && !errs.length, 'Books saved on this phone',
+      errs.length ? `A save didn’t go through (${when(errs[errs.length - 1].at)})` : h.missing ? `${cv(h.missing)} missing` : `${bk(h.books)}, ${cv(h.covers)}`]);
+  } catch (e) { rows.push([false, 'Books saved on this phone', 'Can’t be opened']); }
+  const st = await Safety.storage();
+  rows.push([!!st.persisted, 'Protected from phone clean-up', st.persisted ? 'Yes' : 'Not yet — the iPhone decides; backup files cover this']);
+  let snaps = []; try { snaps = await Safety.list(); } catch (e) {}
+  const err = Safety.lastError(), failed = err && (!snaps[0] || err.at > snaps[0].created);
+  rows.push([snaps.length > 0 && !failed, 'Automatic copies', failed ? 'Last one failed' + (/Quota/.test(err.msg) ? ' (storage full)' : '') : snaps.length ? `${snaps.length}, newest ${ago(snaps[0].created)}` : 'The first one is made soon', snaps.length > 0]);
+  const ul = $('checks'); ul.textContent = '';
+  for (const [good, label, detail, more] of rows) {
+    const li = document.createElement('li'), ic = document.createElement('span'), tx = document.createElement('span'), sm = document.createElement('small');
+    li.className = good ? 'ok' : 'no'; ic.className = 'ic'; ic.textContent = good ? '✓' : '✗'; tx.className = 'tx'; tx.textContent = label; sm.textContent = detail; tx.appendChild(sm);
+    li.append(ic, tx);
+    if (more) { const b = document.createElement('button'); b.className = 'mini'; b.textContent = $('snapList').classList.contains('hidden') ? 'See' : 'Hide';
+      b.onclick = () => { const h = !$('snapList').classList.contains('hidden'); show('snapList', !h); b.textContent = h ? 'See' : 'Hide'; }; li.appendChild(b); }
+    ul.appendChild(li);
+  }
+  showSnaps(snaps);
+}
+function showSnaps(snaps) {
+  const ul = $('snapList'); ul.textContent = '';
+  for (const s of snaps) {
+    const li = document.createElement('li'), t = document.createElement('span'), sm = document.createElement('small'), b = document.createElement('button');
+    t.textContent = when(s.created); sm.textContent = `${bk(s.counts.books)} · ${cv(s.counts.covers)}`;
+    t.appendChild(sm); b.className = 'mini'; b.textContent = 'Go back';
+    b.onclick = async () => { status('Checking the copy…');
+      try { const d = await Safety.snapData(s.id); preview({ snap: true, data: d.data, covers: d.covers, created: s.created, c: s.counts }); status(''); }
+      catch (e) { status((e && e.message) || 'This copy can’t be used.', true); } };
+    li.append(t, b); ul.appendChild(li);
+  }
+}
+const refresh = () => load().then(() => { showLast(); showStatus(); });
+refresh(); Store.onChange(refresh); document.addEventListener('shelf-snap', showStatus);
+addEventListener('pageshow', e => { if (e.persisted) refresh(); });
+
+/* Backup now: manifest.json + backup.json + covers/<id>.jpg, named shelf_backup_<date>.zip */
+let made = 0;
+$('exportBtn').onclick = async () => {
+  const btn = $('exportBtn'); if (btn.disabled) return; btn.disabled = true; status('Packing your books and covers…');
+  let r;
+  try { r = await Safety.makeZip(); }
+  catch (err) { status('Could not make the backup.', true); btn.disabled = false; return; }
+  btn.disabled = false; made = Date.parse(r.manifest.created); ls('backup.made', String(made));
+  const c = r.manifest.counts;
+  status(`Backup ready: ${bk(c.books)} · ${cv(c.covers)}${r.missing ? ` · ${r.missing} cover${r.missing > 1 ? 's' : ''} missing` : ''}`, !!r.missing);
+  if (navigator.canShare && navigator.canShare({ files: [r.file] })) { share(r.file); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(r.file); a.download = r.file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  shared();
+};
+function shared() { Safety.markShared(made); showLast(); showStatus(); status('Backup saved ✓'); }
+// the iPhone only opens the Share menu straight after a tap; if packing the covers took too long, one more tap opens it
+function share(file) {
+  navigator.share({ files: [file] }).then(shared).catch(err => {
+    if (!err || err.name !== 'NotAllowedError') { status('Not shared — the backup wasn’t saved anywhere yet.'); return; }
+    const btn = $('exportBtn'), was = btn.onclick; btn.textContent = 'Share the backup file';
+    btn.onclick = () => { btn.textContent = 'Backup now'; btn.onclick = was; share(file); };
+  });
+}
+
+const sum = s => `${bk(s.books)} (${s.owned} owned, ${s.wishlist} wishlist) · ${cv(s.covers)}`;
+/* Restore (file or snapshot): check → summary → Add or Replace → safety snapshot → one all-or-nothing change */
+let pv = null;
+function preview(p) {
+  pv = p; const c = p.c, ul = $('pvList'); ul.textContent = '';
+  $('pvTitle').textContent = p.snap ? 'Go back to this copy?' : 'Restore this backup?';
+  const items = [`Made ${p.created ? when(p.created) : 'at an unknown time'}${p.version ? ' · ' + p.version : ''}`, sum(c), ...(p.warnings || []), `Your collection now: ${bk(books.length)}`];
+  for (const t of items) { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }
+  show('pvMerge', !p.snap); $('pvReplace').className = p.snap ? 'btn' : 'btn alt';
+  $('pvReplace').textContent = p.snap ? 'Go back to this copy' : 'Replace my collection'; p.sure = false; p.noSafe = false;
+  $('pvNote').textContent = p.snap ? 'Your collection becomes exactly as it was then.' : 'Add: each book keeps its newest version; books you removed stay removed. Replace: your collection becomes exactly the backup.';
+  [...$('preview').querySelectorAll('button')].forEach(b => b.disabled = false);
+  show('preview', true); $('preview').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+$('pvCancel').onclick = () => { pv = null; show('preview', false); status('Nothing was changed.'); };
+$('pvMerge').onclick = () => go('merge');
+$('pvReplace').onclick = () => {
+  if (!pv.sure) { pv.sure = true; $('pvReplace').textContent = `Tap again: replace all ${bk(books.length)} with ${bk(pv.c.books)}`; return; }
+  go('replace');
+};
+async function go(mode) {
+  const p = pv; if (!p) return; const btns = [...$('preview').querySelectorAll('button')]; btns.forEach(b => b.disabled = true);
+  if (!p.noSafe) {
+    status('Saving a safety copy first…');
+    try { await Safety.snapshot('before restore'); }
+    catch (e) { p.noSafe = true; btns.forEach(b => b.disabled = false);
+      $('pvNote').textContent = 'A safety copy couldn’t be made (the phone’s storage may be full). Tap again only if you want to restore without one.';
+      status('Nothing was changed.', true); return; }
+  }
+  status('Restoring…');
+  let n;
+  try { n = await Store.restore(p.data, p.covers, mode); }
+  catch (e) { btns.forEach(b => b.disabled = false); status('The restore failed and nothing was changed. Your collection is as it was.', true); return; }
+  pv = null; show('preview', false); ls('backup.restored', String(Date.now()));
+  await refresh();
+  if (n.replaced) { status(`Restored: your collection is now ${bk(n.added)}.`); return; }
+  const parts = [];
+  if (n.added) parts.push(`Added ${bk(n.added)}`);
+  if (n.updated) parts.push(`Updated ${bk(n.updated)}`);
+  if (n.removed) parts.push(`Removed ${bk(n.removed)}`);
+  if (n.keptAway) parts.push(`${bk(n.keptAway)} you removed stayed removed`);
+  status(parts.length ? parts.join(' · ') + '.' : 'Everything was already up to date.');
+}
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  show('preview', false); status('Checking the backup…');
+  let r; try { r = await Safety.check(await f.arrayBuffer()); } catch (err) { r = { ok: false, problems: ['The file can’t be read.'] }; }
+  if (!r.ok) { status(r.problems.join(' ') + ' Nothing was changed.', true); return; }
+  status(''); preview({ data: r.data, covers: r.covers, created: r.summary.created, version: r.summary.appVersion, c: r.summary, warnings: r.warnings });
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
